@@ -102,7 +102,7 @@
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
         <span id="storageBadge">Isolated Storage Active</span>
       </div>
-      <div class="lowercase text-zinc-400">lehanpoetrapenebal cineforge v1.1</div>
+      <div class="lowercase text-zinc-400">lehanpoetrapenebal cineforge v1.2</div>
     </div>
   </aside>
 
@@ -131,11 +131,7 @@
     </div>
 
     <!-- Dynamic Views Container -->
-    <div id="appContent" class="p-4 md:p-8 max-w-6xl w-full mx-auto space-y-6">
-      <div class="p-6 rounded-xl bg-surface border border-borderDark text-xs text-zinc-400">
-        Memuat studio produksi...
-      </div>
-    </div>
+    <div id="appContent" class="p-4 md:p-8 max-w-6xl w-full mx-auto space-y-6"></div>
   </main>
 
   <!-- Toast Notification -->
@@ -146,10 +142,10 @@
   const DB_NAME = 'lehanpoetrapenebal_cineforge_v1';
   const DB_VERSION = 1;
   const STORE_NAME = 'studio_state';
-  const LS_FALLBACK_KEY = 'lehanpoetrapenebal_cineforge_fallback_v1';
+  const LS_KEY = 'lehanpoetrapenebal_cineforge_ls_v1';
 
   let dbInstance = null;
-  let storageMode = 'IndexedDB';
+  let storageMode = 'LocalStorage';
   let currentView = 'dashboard';
 
   let appState = {
@@ -205,13 +201,24 @@
     appState.activeProjectId = defaultId;
   }
 
-  function initDB() {
+  function initDBWithTimeout() {
     return new Promise((resolve) => {
-      if (!window.indexedDB) {
-        storageMode = 'LocalStorage';
-        return resolve(null);
-      }
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          storageMode = 'LocalStorage';
+          resolve(null);
+        }
+      }, 1200);
+
       try {
+        if (!window.indexedDB) {
+          clearTimeout(timer);
+          settled = true;
+          storageMode = 'LocalStorage';
+          return resolve(null);
+        }
         const request = indexedDB.open(DB_NAME, DB_VERSION);
         request.onupgradeneeded = function(e) {
           const db = e.target.result;
@@ -220,79 +227,87 @@
           }
         };
         request.onsuccess = function(e) {
-          dbInstance = e.target.result;
-          storageMode = 'IndexedDB';
-          resolve(dbInstance);
+          if (!settled) {
+            clearTimeout(timer);
+            settled = true;
+            dbInstance = e.target.result;
+            storageMode = 'IndexedDB';
+            resolve(dbInstance);
+          }
         };
         request.onerror = function() {
-          storageMode = 'LocalStorage';
-          resolve(null);
+          if (!settled) {
+            clearTimeout(timer);
+            settled = true;
+            storageMode = 'LocalStorage';
+            resolve(null);
+          }
+        };
+        request.onblocked = function() {
+          if (!settled) {
+            clearTimeout(timer);
+            settled = true;
+            storageMode = 'LocalStorage';
+            resolve(null);
+          }
         };
       } catch (err) {
-        storageMode = 'LocalStorage';
-        resolve(null);
+        if (!settled) {
+          clearTimeout(timer);
+          settled = true;
+          storageMode = 'LocalStorage';
+          resolve(null);
+        }
       }
     });
   }
 
   async function saveState() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(appState));
+    } catch (e) {}
+
     if (dbInstance) {
       return new Promise((resolve) => {
         try {
           const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
           tx.objectStore(STORE_NAME).put(appState, 'main_data');
           tx.oncomplete = () => resolve();
-          tx.onerror = () => {
-            localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(appState));
-            resolve();
-          };
+          tx.onerror = () => resolve();
         } catch (e) {
-          localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(appState));
           resolve();
         }
       });
-    } else {
-      localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(appState));
     }
   }
 
   async function loadState() {
+    let loaded = null;
     if (dbInstance) {
-      return new Promise((resolve) => {
+      loaded = await new Promise((resolve) => {
         try {
           const tx = dbInstance.transaction(STORE_NAME, 'readonly');
           const req = tx.objectStore(STORE_NAME).get('main_data');
-          req.onsuccess = () => {
-            if (req.result && req.result.projects && req.result.projects.length > 0) {
-              appState = req.result;
-            } else {
-              seedInitialProject();
-              saveState();
-            }
-            resolve(appState);
-          };
-          req.onerror = () => {
-            seedInitialProject();
-            resolve(appState);
-          };
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
         } catch (e) {
-          seedInitialProject();
-          resolve(appState);
+          resolve(null);
         }
       });
+    }
+
+    if (!loaded) {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) loaded = JSON.parse(raw);
+      } catch (e) {}
+    }
+
+    if (loaded && loaded.projects && loaded.projects.length > 0) {
+      appState = loaded;
     } else {
-      const raw = localStorage.getItem(LS_FALLBACK_KEY);
-      if (raw) {
-        try {
-          appState = JSON.parse(raw);
-        } catch (e) {
-          seedInitialProject();
-        }
-      } else {
-        seedInitialProject();
-        await saveState();
-      }
-      return appState;
+      seedInitialProject();
+      await saveState();
     }
   }
 
@@ -313,6 +328,7 @@
 
   function showToast(msg) {
     const t = document.getElementById('toast');
+    if (!t) return;
     t.textContent = msg;
     t.classList.remove('translate-y-20', 'opacity-0');
     setTimeout(() => {
@@ -360,7 +376,8 @@
       storyboard: 'Storyboard & Prompt Builder',
       engine: 'AI Engine & Gemini Config'
     };
-    document.getElementById('breadcrumbTitle').textContent = titles[view] || view;
+    const bc = document.getElementById('breadcrumbTitle');
+    if (bc) bc.textContent = titles[view] || view;
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       if (btn.dataset.nav === view) {
@@ -374,8 +391,10 @@
 
     if (window.innerWidth < 768) {
       const sb = document.getElementById('sidebar');
-      sb.classList.add('hidden');
-      sb.classList.remove('flex');
+      if (sb) {
+        sb.classList.add('hidden');
+        sb.classList.remove('flex');
+      }
     }
 
     renderCurrentView();
@@ -387,6 +406,7 @@
     if (badge) badge.textContent = 'Isolated ' + storageMode + ' Active';
 
     const container = document.getElementById('appContent');
+    if (!container) return;
     const proj = getActiveProject();
 
     if (currentView === 'dashboard') {
@@ -446,9 +466,4 @@
               <div class="text-xs font-mono text-gold mt-1.5">${DB_NAME}</div>
             </div>
             <div class="p-3.5 rounded-xl bg-surfaceLight border border-borderDark">
-              <div class="text-zinc-400">Status AI Engine</div>
-              <div class="text-xs font-semibold ${appState.apiKey ? 'text-emerald-400' : 'text-amber-400'} mt-1.5">
-                ${appState.apiKey ? '● Gemini API Terhubung' : '○ Mode Manual (API Key Belum Diisi)'}
-              </div>
-            </div>
-          
+              <div class="text-zinc-400">Status 
