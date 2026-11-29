@@ -51,7 +51,7 @@
         <div class="text-[10px] tracking-widest uppercase text-gold">cineforge</div>
       </div>
     </div>
-    <button onclick="toggleMobileMenu()" class="p-2 rounded-lg bg-surfaceLight border border-borderDark text-zinc-300">
+    <button type="button" id="mobileMenuBtn" class="p-2 rounded-lg bg-surfaceLight border border-borderDark text-zinc-300">
       ☰ Menu
     </button>
   </header>
@@ -70,30 +70,29 @@
 
     <div class="px-4 py-3 border-b border-borderDark">
       <label class="text-[10px] uppercase tracking-wider text-zinc-500 block mb-1">Proyek Aktif</label>
-      <select id="activeProjectSelect" onchange="switchProject(this.value)" class="w-full bg-surfaceLight border border-borderDark rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold">
-      </select>
+      <select id="activeProjectSelect" class="w-full bg-surfaceLight border border-borderDark rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold"></select>
     </div>
 
     <nav class="flex-1 p-3 space-y-1 text-sm">
-      <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition">
+      <button type="button" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition">
         <span>📊</span> Dashboard & Health
       </button>
-      <button onclick="navigate('projects')" data-nav="projects" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition">
+      <button type="button" data-nav="projects" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition">
         <span>🎬</span> Manajemen Proyek
       </button>
-      <button onclick="navigate('story')" data-nav="story" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition">
+      <button type="button" data-nav="story" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition">
         <span>📜</span> Story & Episode Bible
       </button>
-      <button onclick="navigate('characters')" data-nav="characters" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition">
+      <button type="button" data-nav="characters" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition">
         <span>🎭</span> Master Character & Voice
       </button>
-      <button onclick="navigate('references')" data-nav="references" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition">
+      <button type="button" data-nav="references" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition">
         <span>🖼️</span> Reference Vault
       </button>
-      <button onclick="navigate('storyboard')" data-nav="storyboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition">
+      <button type="button" data-nav="storyboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition">
         <span>🎞️</span> Storyboard & Prompt
       </button>
-      <button onclick="navigate('engine')" data-nav="engine" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition">
+      <button type="button" data-nav="engine" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition">
         <span>⚡</span> AI Engine & Gemini
       </button>
     </nav>
@@ -101,9 +100,9 @@
     <div class="p-4 border-t border-borderDark text-[11px] text-zinc-500 space-y-1">
       <div class="flex items-center gap-1.5 text-emerald-400">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span>Isolated IndexedDB Active</span>
+        <span id="storageBadge">Isolated Storage Active</span>
       </div>
-      <div class="lowercase text-zinc-400">lehanpoetrapenebal cineforge v1.0</div>
+      <div class="lowercase text-zinc-400">lehanpoetrapenebal cineforge v1.1</div>
     </div>
   </aside>
 
@@ -120,12 +119,12 @@
       <div class="flex items-center gap-2 flex-wrap">
         <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-surfaceLight hover:bg-zinc-800 border border-borderDark text-xs text-zinc-200 transition">
           📥 Impor JSON
-          <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+          <input type="file" id="importJsonInput" accept=".json" class="hidden" />
         </label>
-        <button onclick="exportCurrentProject()" class="px-3 py-1.5 rounded-lg bg-surfaceLight hover:bg-zinc-800 border border-borderDark text-xs text-zinc-200 transition">
+        <button type="button" id="exportProjectBtn" class="px-3 py-1.5 rounded-lg bg-surfaceLight hover:bg-zinc-800 border border-borderDark text-xs text-zinc-200 transition">
           📤 Ekspor Proyek
         </button>
-        <button onclick="exportFullBackup()" class="px-3 py-1.5 rounded-lg bg-gold/15 hover:bg-gold/25 border border-gold/40 text-xs text-gold font-medium transition">
+        <button type="button" id="backupAllBtn" class="px-3 py-1.5 rounded-lg bg-gold/15 hover:bg-gold/25 border border-gold/40 text-xs text-gold font-medium transition">
           💾 Backup Semua
         </button>
       </div>
@@ -133,7 +132,9 @@
 
     <!-- Dynamic Views Container -->
     <div id="appContent" class="p-4 md:p-8 max-w-6xl w-full mx-auto space-y-6">
-      <!-- Content injected by JS -->
+      <div class="p-6 rounded-xl bg-surface border border-borderDark text-xs text-zinc-400">
+        Memuat studio produksi...
+      </div>
     </div>
   </main>
 
@@ -141,288 +142,313 @@
   <div id="toast" class="fixed bottom-5 right-5 bg-surfaceLight border border-gold text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-medium transform translate-y-20 opacity-0 transition-all duration-300 z-50"></div>
 
 <script>
-/**
- * ISOLATED DATABASE CONFIGURATION
- * Menggunakan namespace unik 'lehanpoetrapenebal_cineforge_v1'
- * Dijamin 100% terpisah dari aplikasi lehan-ai-film-studio yang lama.
- */
-const DB_NAME = 'lehanpoetrapenebal_cineforge_v1';
-const DB_VERSION = 1;
-const STORE_NAME = 'studio_state';
+(function() {
+  const DB_NAME = 'lehanpoetrapenebal_cineforge_v1';
+  const DB_VERSION = 1;
+  const STORE_NAME = 'studio_state';
+  const LS_FALLBACK_KEY = 'lehanpoetrapenebal_cineforge_fallback_v1';
 
-let dbInstance = null;
-let currentView = 'dashboard';
+  let dbInstance = null;
+  let storageMode = 'IndexedDB';
+  let currentView = 'dashboard';
 
-let appState = {
-  activeProjectId: null,
-  apiKey: '',
-  geminiModel: 'gemini-2.5-flash',
-  projects: []
-};
+  let appState = {
+    activeProjectId: null,
+    apiKey: '',
+    geminiModel: 'gemini-2.5-flash',
+    projects: []
+  };
 
-// --- INDEXEDDB HELPERS ---
-function initDB() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = (e) => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME);
+  function seedInitialProject() {
+    const defaultId = 'proj_' + Date.now();
+    appState.projects = [
+      {
+        id: defaultId,
+        title: 'Serial Misteri Pesisir — Episode Perdana',
+        genre: 'Horror / Misteri Sinematik',
+        aspectRatio: '9:16',
+        clipDuration: '10 detik',
+        synopsis: 'Ketegangan malam di kampung pesisir saat rahasia lama mulai terungkap lewat suara-suara ganjil di balik kabut.',
+        episodes: [
+          {
+            id: 'ep_1',
+            title: 'Episode 1: Jejak di Tepi Bakau',
+            hook: 'Suara ketukan pelan di jendela papan saat lampu minyak hampir padam.',
+            cliffhanger: 'Sosok berbayang berdiri tepat di ujung dermaga sambil menoleh perlahan.',
+            scriptNotes: 'Gunakan narasi Bahasa Indonesia yang tenang namun mencekam. Dialog karakter tetap mempertahankan dialek Melayu Bengkalis Pesisir.'
+          }
+        ],
+        characters: [
+          {
+            id: 'char_1',
+            name: 'Arman',
+            role: 'Tokoh Utama',
+            visualDesc: 'Pria Melayu usia 30-an, kulit sawo matang, rambut hitam agak ikal, memakai kemeja flanel lusuh lengan digulung, sorot mata waspada.',
+            voiceLock: 'Dialek Melayu Bengkalis Pesisir, nada rendah, natural, tanpa pelafalan Inggris.',
+            image: ''
+          }
+        ],
+        references: [],
+        storyboard: [
+          {
+            id: 'clip_1',
+            episodeTitle: 'Episode 1',
+            renderMethod: 'Ingredient-to-Video',
+            duration: '10s',
+            visualOutline: 'Medium shot Arman berjalan menyusuri jembatan kayu gelap dengan senter redup. Kabut tipis menyelimuti bakau. Tiba-tiba bayangan melintas cepat di belakangnya.',
+            visualPrompt: 'Vertical 9:16 cinematic dark horror film shot. A 30s Malay man (Arman) in a worn flannel shirt walking cautiously on an old wooden pier at night, dim flashlight beam cutting through thick coastal fog, mangrove silhouettes. Sudden eerie shadow darts behind him at second 7. Mouth closed, strictly no lip movement, moody moonlight, 35mm film grain.',
+            audioPrompt: 'Narasi (Suara Callirrhoe - Bahasa Indonesia): "Malam itu, angin pesisir berhenti berembus... seolah memberi tanda bahwa kami tidak sendirian." | SFX: Suara langkah kaki di kayu berderit, desir angin laut.'
+          }
+        ]
       }
-    };
-    request.onsuccess = (e) => {
-      dbInstance = e.target.result;
-      resolve(dbInstance);
-    };
-    request.onerror = (e) => reject(e.target.error);
-  });
-}
+    ];
+    appState.activeProjectId = defaultId;
+  }
 
-async function saveState() {
-  if (!dbInstance) await initDB();
-  return new Promise((resolve, reject) => {
-    const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
-    const store = tx.objectStore(STORE_NAME);
-    store.put(appState, 'main_data');
-    tx.oncomplete = () => resolve();
-    tx.onerror = (e) => reject(e.target.error);
-  });
-}
+  function initDB() {
+    return new Promise((resolve) => {
+      if (!window.indexedDB) {
+        storageMode = 'LocalStorage';
+        return resolve(null);
+      }
+      try {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = function(e) {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        request.onsuccess = function(e) {
+          dbInstance = e.target.result;
+          storageMode = 'IndexedDB';
+          resolve(dbInstance);
+        };
+        request.onerror = function() {
+          storageMode = 'LocalStorage';
+          resolve(null);
+        };
+      } catch (err) {
+        storageMode = 'LocalStorage';
+        resolve(null);
+      }
+    });
+  }
 
-async function loadState() {
-  if (!dbInstance) await initDB();
-  return new Promise((resolve, reject) => {
-    const tx = dbInstance.transaction(STORE_NAME, 'readonly');
-    const store = tx.objectStore(STORE_NAME);
-    const req = store.get('main_data');
-    req.onsuccess = () => {
-      if (req.result) {
-        appState = req.result;
+  async function saveState() {
+    if (dbInstance) {
+      return new Promise((resolve) => {
+        try {
+          const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(appState, 'main_data');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => {
+            localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(appState));
+            resolve();
+          };
+        } catch (e) {
+          localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(appState));
+          resolve();
+        }
+      });
+    } else {
+      localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(appState));
+    }
+  }
+
+  async function loadState() {
+    if (dbInstance) {
+      return new Promise((resolve) => {
+        try {
+          const tx = dbInstance.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get('main_data');
+          req.onsuccess = () => {
+            if (req.result && req.result.projects && req.result.projects.length > 0) {
+              appState = req.result;
+            } else {
+              seedInitialProject();
+              saveState();
+            }
+            resolve(appState);
+          };
+          req.onerror = () => {
+            seedInitialProject();
+            resolve(appState);
+          };
+        } catch (e) {
+          seedInitialProject();
+          resolve(appState);
+        }
+      });
+    } else {
+      const raw = localStorage.getItem(LS_FALLBACK_KEY);
+      if (raw) {
+        try {
+          appState = JSON.parse(raw);
+        } catch (e) {
+          seedInitialProject();
+        }
       } else {
         seedInitialProject();
+        await saveState();
       }
-      resolve(appState);
-    };
-    req.onerror = (e) => reject(e.target.error);
-  });
-}
-
-function seedInitialProject() {
-  const defaultId = 'proj_' + Date.now();
-  appState.projects = [
-    {
-      id: defaultId,
-      title: 'Serial Misteri Pesisir — Episode Perdana',
-      genre: 'Horror / Misteri Sinematik',
-      aspectRatio: '9:16',
-      clipDuration: '10 detik',
-      synopsis: 'Ketegangan malam di kampung pesisir saat rahasia lama mulai terungkap lewat suara-suara ganjil di balik kabut.',
-      episodes: [
-        {
-          id: 'ep_1',
-          number: 1,
-          title: 'Episode 1: Jejak di Tepi Bakau',
-          hook: 'Suara ketukan pelan di jendela papan saat lampu minyak hampir padam.',
-          cliffhanger: 'Sosok berbayang berdiri tepat di ujung dermaga sambil menoleh perlahan.',
-          scriptNotes: 'Gunakan narasi Bahasa Indonesia yang tenang namun mencekam. Dialog karakter tetap mempertahankan dialek Melayu Bengkalis Pesisir.'
-        }
-      ],
-      characters: [
-        {
-          id: 'char_1',
-          name: 'Arman',
-          role: 'Tokoh Utama',
-          visualDesc: 'Pria Melayu usia 30-an, kulit sawo matang, rambut hitam agak ikal, memakai kemeja flanel lusuh lengan digulung, sorot mata waspada.',
-          voiceLock: 'Dialek Melayu Bengkalis Pesisir, nada rendah, natural, tanpa pelafalan Inggris.',
-          image: ''
-        }
-      ],
-      references: [],
-      storyboard: [
-        {
-          id: 'clip_1',
-          clipNumber: 1,
-          episodeTitle: 'Episode 1',
-          renderMethod: 'Ingredient-to-Video',
-          duration: '10s',
-          visualOutline: 'Medium shot Arman berjalan menyusuri jembatan kayu gelap dengan senter redup. Kabut tipis menyelimuti bakau. Tiba-tiba bayangan melintas cepat di belakangnya (micro jump-scare).',
-          visualPrompt: 'Vertical 9:16 cinematic dark horror film shot. A 30s Malay man (Arman) in a worn flannel shirt walking cautiously on an old wooden pier at night, dim flashlight beam cutting through thick coastal fog, mangrove silhouettes. Sudden eerie shadow darts behind him at second 7. Mouth closed, strictly no lip movement, moody moonlight, 35mm film grain.',
-          audioPrompt: 'Narasi (Suara Callirrhoe - Bahasa Indonesia): "Malam itu, angin pesisir berhenti berembus... seolah memberi tanda bahwa kami tidak sendirian." | SFX: Suara langkah kaki di kayu berderit, desir angin laut, dentuman bass pelan saat bayangan melintas.'
-        }
-      ]
+      return appState;
     }
-  ];
-  appState.activeProjectId = defaultId;
-}
+  }
 
-function getActiveProject() {
-  return appState.projects.find(p => p.id === appState.activeProjectId) || appState.projects[0];
-}
+  function getActiveProject() {
+    if (!appState.projects || appState.projects.length === 0) {
+      seedInitialProject();
+    }
+    return appState.projects.find(p => p.id === appState.activeProjectId) || appState.projects[0];
+  }
 
-// --- UI & NAVIGATION ---
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.remove('translate-y-20', 'opacity-0');
-  setTimeout(() => {
-    t.classList.add('translate-y-20', 'opacity-0');
-  }, 3000);
-}
+  function escapeHTML(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
-function toggleMobileMenu() {
-  const sb = document.getElementById('sidebar');
-  sb.classList.toggle('hidden');
-  sb.classList.toggle('flex');
-}
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('translate-y-20', 'opacity-0');
+    setTimeout(() => {
+      t.classList.add('translate-y-20', 'opacity-0');
+    }, 3000);
+  }
 
-function updateProjectDropdown() {
-  const sel = document.getElementById('activeProjectSelect');
-  sel.innerHTML = appState.projects.map(p =>
-    `<option value="${p.id}" ${p.id === appState.activeProjectId ? 'selected' : ''}>${p.title}</option>`
-  ).join('');
-}
+  function updateProjectDropdown() {
+    const sel = document.getElementById('activeProjectSelect');
+    if (!sel) return;
+    sel.innerHTML = appState.projects.map(p =>
+      '<option value="' + escapeHTML(p.id) + '" ' + (p.id === appState.activeProjectId ? 'selected' : '') + '>' + escapeHTML(p.title) + '</option>'
+    ).join('');
+  }
 
-async function switchProject(id) {
-  appState.activeProjectId = id;
-  await saveState();
-  renderCurrentView();
-  showToast('Proyek aktif diganti');
-}
+  function estimateStorageSize() {
+    const bytes = new Blob([JSON.stringify(appState)]).size;
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
 
-function navigate(view) {
-  currentView = view;
-  const titles = {
-    dashboard: 'Dashboard & Health',
-    projects: 'Manajemen Proyek',
-    story: 'Story & Episode Bible',
-    characters: 'Master Character & Voice',
-    references: 'Reference Vault',
-    storyboard: 'Storyboard & Prompt Builder',
-    engine: 'AI Engine & Gemini Config'
-  };
-  document.getElementById('breadcrumbTitle').textContent = titles[view] || view;
-
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    if (btn.dataset.nav === view) {
-      btn.classList.add('bg-gold/15', 'text-gold', 'font-semibold', 'border', 'border-gold/30');
-      btn.classList.remove('text-zinc-400', 'hover:bg-surfaceLight');
+  function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('Berhasil disalin ke clipboard!'));
     } else {
-      btn.classList.remove('bg-gold/15', 'text-gold', 'font-semibold', 'border', 'border-gold/30');
-      btn.classList.add('text-zinc-400', 'hover:bg-surfaceLight');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Berhasil disalin ke clipboard!');
     }
-  });
-
-  if (window.innerWidth < 768) {
-    document.getElementById('sidebar').classList.add('hidden');
-    document.getElementById('sidebar').classList.remove('flex');
   }
 
-  renderCurrentView();
-}
+  function navigate(view) {
+    currentView = view;
+    const titles = {
+      dashboard: 'Dashboard & Health',
+      projects: 'Manajemen Proyek',
+      story: 'Story & Episode Bible',
+      characters: 'Master Character & Voice',
+      references: 'Reference Vault',
+      storyboard: 'Storyboard & Prompt Builder',
+      engine: 'AI Engine & Gemini Config'
+    };
+    document.getElementById('breadcrumbTitle').textContent = titles[view] || view;
 
-function estimateStorageSize() {
-  const jsonStr = JSON.stringify(appState);
-  const bytes = new Blob([jsonStr]).size;
-  if (bytes < 1024) return bytes + ' B';
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
-  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
-}
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      if (btn.dataset.nav === view) {
+        btn.classList.add('bg-gold/15', 'text-gold', 'font-semibold', 'border', 'border-gold/30');
+        btn.classList.remove('text-zinc-400', 'hover:bg-surfaceLight');
+      } else {
+        btn.classList.remove('bg-gold/15', 'text-gold', 'font-semibold', 'border', 'border-gold/30');
+        btn.classList.add('text-zinc-400', 'hover:bg-surfaceLight');
+      }
+    });
 
-// --- VIEW RENDERERS ---
-function renderCurrentView() {
-  updateProjectDropdown();
-  const container = document.getElementById('appContent');
-  const proj = getActiveProject();
+    if (window.innerWidth < 768) {
+      const sb = document.getElementById('sidebar');
+      sb.classList.add('hidden');
+      sb.classList.remove('flex');
+    }
 
-  if (currentView === 'dashboard') {
-    const totalChars = appState.projects.reduce((acc, p) => acc + (p.characters?.length || 0), 0);
-    const totalClips = appState.projects.reduce((acc, p) => acc + (p.storyboard?.length || 0), 0);
-    const totalRefs = appState.projects.reduce((acc, p) => acc + (p.references?.length || 0) + (p.characters?.filter(c => c.image).length || 0), 0);
+    renderCurrentView();
+  }
 
-    container.innerHTML = `
-      <div class="space-y-2">
-        <div class="text-[11px] uppercase tracking-[0.2em] text-gold font-semibold lowercase">lehanpoetrapenebal production workspace</div>
-        <h2 class="text-2xl md:text-3xl font-bold text-white">Studio Produksi Sinematik</h2>
-        <p class="text-xs md:text-sm text-zinc-400">Ruang kerja mandiri untuk menjaga kontinuitas karakter, dialek vokal, alur cerita, dan prompt video AI.</p>
-      </div>
+  function renderCurrentView() {
+    updateProjectDropdown();
+    const badge = document.getElementById('storageBadge');
+    if (badge) badge.textContent = 'Isolated ' + storageMode + ' Active';
 
-      <!-- Active Project Hero Card -->
-      <div class="p-6 rounded-2xl bg-gradient-to-br from-surfaceLight to-surface border border-gold/40 gold-glow flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1.5">
-          <div class="text-[10px] uppercase tracking-widest text-gold font-semibold">PROYEK AKTIF • ${proj.aspectRatio} • ${proj.clipDuration}</div>
-          <h3 class="text-xl md:text-2xl font-serif font-bold text-white">${proj.title}</h3>
-          <p class="text-xs text-zinc-400 max-w-2xl">${proj.synopsis}</p>
+    const container = document.getElementById('appContent');
+    const proj = getActiveProject();
+
+    if (currentView === 'dashboard') {
+      const totalChars = appState.projects.reduce((acc, p) => acc + (p.characters ? p.characters.length : 0), 0);
+      const totalClips = appState.projects.reduce((acc, p) => acc + (p.storyboard ? p.storyboard.length : 0), 0);
+      const totalRefs = appState.projects.reduce((acc, p) => acc + (p.references ? p.references.length : 0) + (p.characters ? p.characters.filter(c => c.image).length : 0), 0);
+
+      container.innerHTML = `
+        <div class="space-y-2">
+          <div class="text-[11px] uppercase tracking-[0.2em] text-gold font-semibold lowercase">lehanpoetrapenebal production workspace</div>
+          <h2 class="text-2xl md:text-3xl font-bold text-white">Studio Produksi Sinematik</h2>
+          <p class="text-xs md:text-sm text-zinc-400">Ruang kerja mandiri untuk menjaga kontinuitas karakter, dialek vokal, alur cerita, dan prompt video AI.</p>
         </div>
-        <button onclick="navigate('storyboard')" class="px-5 py-2.5 rounded-xl bg-gold hover:bg-goldLight text-obsidian font-semibold text-xs whitespace-nowrap transition shadow-lg">
-          Buka Ruang Produksi →
-        </button>
-      </div>
 
-      <!-- Metrics Grid -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="p-4 rounded-xl bg-surface border border-borderDark">
-          <div class="text-xs text-zinc-400">Total Proyek</div>
-          <div class="text-2xl font-bold text-white mt-1">${appState.projects.length}</div>
-        </div>
-        <div class="p-4 rounded-xl bg-surface border border-borderDark">
-          <div class="text-xs text-zinc-400">Master Karakter</div>
-          <div class="text-2xl font-bold text-white mt-1">${totalChars}</div>
-        </div>
-        <div class="p-4 rounded-xl bg-surface border border-borderDark">
-          <div class="text-xs text-zinc-400">Klip Storyboard</div>
-          <div class="text-2xl font-bold text-white mt-1">${totalClips}</div>
-        </div>
-        <div class="p-4 rounded-xl bg-surface border border-borderDark">
-          <div class="text-xs text-zinc-400">Aset Gambar</div>
-          <div class="text-2xl font-bold text-gold mt-1">${totalRefs}</div>
-        </div>
-      </div>
-
-      <!-- Storage & Backup Health -->
-      <div class="p-5 rounded-2xl bg-surface border border-borderDark space-y-4">
-        <div class="flex items-center justify-between">
-          <h4 class="text-sm font-semibold text-white">Data & Backup Health (IndexedDB Terisolasi)</h4>
-          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Aman & Terpisah</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div class="p-3.5 rounded-xl bg-surfaceLight border border-borderDark">
-            <div class="text-zinc-400">Ukuran Database Lokal</div>
-            <div class="text-lg font-bold text-white mt-0.5">${estimateStorageSize()}</div>
+        <div class="p-6 rounded-2xl bg-gradient-to-br from-surfaceLight to-surface border border-gold/40 gold-glow flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="text-[10px] uppercase tracking-widest text-gold font-semibold">PROYEK AKTIF • ${escapeHTML(proj.aspectRatio)} • ${escapeHTML(proj.clipDuration)}</div>
+            <h3 class="text-xl md:text-2xl font-serif font-bold text-white">${escapeHTML(proj.title)}</h3>
+            <p class="text-xs text-zinc-400 max-w-2xl">${escapeHTML(proj.synopsis)}</p>
           </div>
-          <div class="p-3.5 rounded-xl bg-surfaceLight border border-borderDark">
-            <div class="text-zinc-400">Namespace Penyimpanan</div>
-            <div class="text-xs font-mono text-gold mt-1.5">${DB_NAME}</div>
+          <button type="button" id="openStudioBtn" class="px-5 py-2.5 rounded-xl bg-gold hover:bg-goldLight text-obsidian font-semibold text-xs whitespace-nowrap transition shadow-lg">
+            Buka Ruang Produksi →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-surface border border-borderDark">
+            <div class="text-xs text-zinc-400">Total Proyek</div>
+            <div class="text-2xl font-bold text-white mt-1">${appState.projects.length}</div>
           </div>
-          <div class="p-3.5 rounded-xl bg-surfaceLight border border-borderDark">
-            <div class="text-zinc-400">Status AI Engine</div>
-            <div class="text-xs font-semibold ${appState.apiKey ? 'text-emerald-400' : 'text-amber-400'} mt-1.5">
-              ${appState.apiKey ? '● Gemini API Terhubung' : '○ Mode Manual (API Key Belum Diisi)'}
+          <div class="p-4 rounded-xl bg-surface border border-borderDark">
+            <div class="text-xs text-zinc-400">Master Karakter</div>
+            <div class="text-2xl font-bold text-white mt-1">${totalChars}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-surface border border-borderDark">
+            <div class="text-xs text-zinc-400">Klip Storyboard</div>
+            <div class="text-2xl font-bold text-white mt-1">${totalClips}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-surface border border-borderDark">
+            <div class="text-xs text-zinc-400">Aset Gambar</div>
+            <div class="text-2xl font-bold text-gold mt-1">${totalRefs}</div>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-surface border border-borderDark space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-semibold text-white">Data & Backup Health (${storageMode} Terisolasi)</h4>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Aman & Terpisah</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-surfaceLight border border-borderDark">
+              <div class="text-zinc-400">Ukuran Database Lokal</div>
+              <div class="text-lg font-bold text-white mt-0.5">${estimateStorageSize()}</div>
             </div>
-          </div>
-        </div>
-        <p class="text-[11px] text-zinc-500">Tips Keamanan Data: Selalu klik tombol <b>Backup Semua</b> secara berkala untuk menyimpan salinan file .json ke memori internal HP/Laptop Anda.</p>
-      </div>
-    `;
-  }
-
-  else if (currentView === 'projects') {
-    container.innerHTML = `
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-xl font-bold text-white">Manajemen Proyek Film</h2>
-          <p class="text-xs text-zinc-400">Buat serial baru, film pendek, atau proyek eksperimental terpisah.</p>
-        </div>
-      </div>
-
-      <div class="p-5 rounded-2xl bg-surface border border-borderDark space-y-4">
-        <h3 class="text-sm font-semibold text-gold">+ Buat Proyek Baru</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <input id="newProjTitle" type="text" placeholder="Judul Proyek (misal: Misteri Sungai Kampar)" class="bg-surfaceLight border border-borderDark rounded-lg px-3 py-2 text-xs text-white focus:border-gold focus:outline-none" />
-          <input id="newProjGenre" type="text" placeholder="Genre (misal: Horror / Legenda Melayu)" class="bg-surfaceLight border border-borderDark rounded-lg px-3 py-2 text-xs text-white focus:border-gold focus:outline-none" />
-          <select id="newProjRatio" class="bg-surfaceLight border border-borderDark rounded-lg px-3 py-2 text-xs text-white focus:border-gold focus:outline-none">
-            <option value="9:16">9:16 (Vertical Short / Reels / TikTok)</option>
-            <option value="16:9">16:9 (Widescreen Sinematik)</option>
-          </select>
-        </div>
-        <textarea id="newProjSynopsis" rows="2" placeholder="Premis atau sinopsis singkat proyek..." class="w-full bg-surfaceLight border border-borderDark rounded-lg px-3 py-2 text-xs text-white focus:border-gold focus:outline-none"></textarea>
-        <button onclick="createNewP
+            <div class="p-3.5 rounded-xl bg-surfaceLight border border-borderDark">
+              <div class="text-zinc-400">Namespace Penyimpanan</div>
+              <div class="text-xs font-mono text-gold mt-1.5">${DB_NAME}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-surfaceLight border border-borderDark">
+              <div class="text-zinc-400">Status AI Engine</div>
+              <div class="text-xs font-semibold ${appState.apiKey ? 'text-emerald-400' : 'text-amber-400'} mt-1.5">
+                ${appState.apiKey ? '● Gemini API Terhubung' : '○ Mode Manual (API Key Belum Diisi)'}
+              </div>
+            </div>
+          
